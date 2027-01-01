@@ -1,0 +1,25 @@
+// A hand in a diving glove, built joint by joint so it can really open and close, and the left arm that takes an animal out of the net and shows it to you.
+import * as THREE from 'three';
+import { parts } from './kit.js';
+const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => x < a ? a : x > b ? b : x, ease = t => (t = clamp(t, 0, 1), t * t * (3 - 2 * t)), mix = (a, b, t) => a + (b - a) * t, RAD = Math.PI / 180;
+// A fist round a rod that lies along z, thumb towards -z. s: 1 right hand, -1 left. g: 0 open, 1 closed
+export function fist(K, g, s = 1) {
+  const c = '#171c1f', c2 = '#232a2e', o = { pat: 4, r: .88 }, B = (x, y, z, a, b, d, col = c, n = 14) => K.ball(x * s, y, z, a, b, d, col, { ...o, n });
+  B(.035, .000, .002, .017, .032, .047); B(.030, .016, .020, .018, .020, .036); B(.030, -.002, .052, .022, .029, .034); B(.049, .006, -.006, .006, .020, .030, c2, 12);
+  const long = [.95, 1.06, 1, .80], at = [-.037, -.013, .011, .033], shut = [-94, -176, -262], open = [-62, -78, -102]; for (let f = 0; f < 4; f++) { const k = g * (f === 0 ? .94 : 1), P = [[.037, .017 - f * .002, at[f]]], r = .0113 - (f === 3 ? .0014 : 0); let x = P[0][0], y = P[0][1]; [.041, .031, .023].forEach((l, j) => { const a = mix(open[j], shut[j], k) * RAD; x += Math.cos(a) * l * long[f]; y += Math.sin(a) * l * long[f]; P.push([x, y, at[f] * (1 + (1 - k) * .30 * (j + 1) / 3)]); }); K.pipe(P.map(p => [p[0] * s, p[1], p[2]]), r, c, { ...o, seg: 14, n: 9 }); P.forEach((p, j) => B(p[0], p[1], p[2], r * (j === 0 ? 1.22 : j === 3 ? 1 : 1.09), r * (j === 0 ? 1.22 : j === 3 ? 1 : 1.09), r * (j === 0 ? 1.15 : 1.04), j === 0 ? c2 : c, 10)); }
+  const th = [[[.020, .026, .034], [.006, .037, .012], [-.013, .031, -.010], [-.024, .016, -.025]], [[.020, .028, .034], [.016, .050, .014], [.008, .074, -.004], [.000, .094, -.020]]], P = th[0].map((p, i) => p.map((v, j) => mix(th[1][i][j], v, g))); K.pipe(P.map(p => [p[0] * s, p[1], p[2]]), .0128, c, { ...o, seg: 14, n: 9 }); P.forEach((p, i) => B(p[0], p[1], p[2], .0134, .0134, .0134, i === 1 ? c2 : c, 10)); B(.026, .018, .036, .017, .018, .026);
+  // wrist and the glove's cuff
+  K.pipe([[.030 * s, -.003, .060], [.031 * s, -.005, .080], [.032 * s, -.007, .104]], .0285, c, { ...o, seg: 8, n: 16 }); K.add(new THREE.TorusGeometry(.0305, .0055, 8, 22).translate(.031 * s, -.006, .092), '#1b5a70', { r: .5 });
+}
+const SLEEVE = '#2b3a42';
+// the right arm behind a tool: the hand and its sleeve, going back to the shoulder
+export function rightHand(K) { fist(K, 1, 1); K.pipe([[.032, -.007, .096], [.042, -.030, .15], [.075, -.095, .26], [.14, -.22, .46]], .037, SLEEVE, { pat: 4, r: .9, seg: 16, n: 14 }); K.box(.034, .012, .040, .030, .029, .118, '#0d1012', { r: .25, round: .005 }); }
+
+export function makeLeft(scene, skin) {
+  const shape = g => { const K = parts(); fist(K, g, -1); /* the dive computer on his wrist */ K.at(-.0085, .0165, .126, .06, 0, -.85, () => { K.box(.050, .017, .050, 0, 0, 0, '#101416', { r: .5, round: .007 }); K.box(.039, .003, .037, 0, .009, 0, '#39505a', { r: .08, round: .0014 }); K.box(.016, .0015, .006, -.006, .0112, -.006, '#9fc9bd', { r: .4 }); K.box(.010, .0015, .004, .008, .0112, .008, '#9fc9bd', { r: .4 }); }); return K.done(); };
+  const g0 = shape(0), g1 = shape(1), A = g0.attributes.position.array.slice(), B = g1.attributes.position.array, NA = g0.attributes.normal.array.slice(), NB = g1.attributes.normal.array; g0.attributes.position.setUsage(THREE.DynamicDrawUsage); g0.attributes.normal.setUsage(THREE.DynamicDrawUsage); const hand = new THREE.Mesh(g0, skin), K = parts(); K.add(new THREE.CylinderGeometry(.047, .0345, 1, 18, 10, true).rotateX(Math.PI / 2).translate(0, 0, .5), SLEEVE, { pat: 4, r: .9 }); const arm = new THREE.Mesh(K.done(), skin); for (const m of [hand, arm]) { m.frustumCulled = false; m.visible = false; scene.add(m); }
+  let grip = -1; const L = { p: V(-.5, -.7, -.4), q: new THREE.Quaternion(), grip: 0, on: false, HOLD: V(0, 0, -.030), SIDE: V(-.032, -.007, .092) }, a = V(), b = V(), z = V(0, 0, 1), q = new THREE.Quaternion();
+  const bend = g => { if (Math.abs(g - grip) < .004) return; grip = g; const P = g0.attributes.position.array, N = g0.attributes.normal.array; for (let i = 0; i < P.length; i++) { P[i] = A[i] + (B[i] - A[i]) * g; N[i] = NA[i] + (NB[i] - NA[i]) * g; } g0.attributes.position.needsUpdate = g0.attributes.normal.needsUpdate = true; };
+  // p and q are in the diver's own view; body carries them into the sea
+  L.put = (body, on) => { L.on = on; hand.visible = arm.visible = on; if (!on) return; bend(L.grip); hand.quaternion.copy(body.quaternion).multiply(L.q); hand.position.copy(L.p).applyQuaternion(body.quaternion).add(body.position); a.copy(L.SIDE).applyQuaternion(hand.quaternion).add(hand.position); b.set(-.44, -.52, .02).applyQuaternion(body.quaternion).add(body.position); const l = a.distanceTo(b); arm.position.copy(a); b.sub(a).normalize(); arm.quaternion.setFromUnitVectors(z, b); arm.scale.set(1, 1, l); hand.updateMatrixWorld(); arm.updateMatrixWorld(); };
+  return L; }

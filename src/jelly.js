@@ -68,13 +68,13 @@ export function jelly(kind, lite) {
         vec3 A = vec3(.8); float tau = .1, lace = 0.; if (vK > 1.5 && vK < 2.5) lace = texture2D(uN, vec2(vSeed * 3.1 + vUv.y * ${kind === 'moon' ? '1.1' : '2.6'}, vSeed + vE * .16)).g; ${LOOK} if (vK > 1.5 && vK < 2.5) { tau *= .35 + 1.5 * smoothstep(.30, .75, lace); A = mix(A, A * A, .5 * smoothstep(.6, .3, lace)); tau *= 1. - smoothstep(.8, 1., vUv.y); }
         float gN = net(vP), mu = dot(v, WS), hg = .75 / pow(1.25 - mu, 1.5), out1 = dot(N, WS), full = 1. - exp(-tau);
         // sunlight: from where it enters the body to here it has crossed some gel, more on the side away from the sun, and lost the colours the gel does not pass on
-        float way = vK < 1.5 ? tau * .7 / max(abs(out1), .3) + .55 * smoothstep(.35, -.7, out1) + .25 : tau * .6 + .45; vec3 f = exp(-EAT * .62 * deep), sun = vec3(2.15, 1.98, 1.65) * f * mix(1., gN, .80 * exp(-deep * .045)), pass = exp(-(1. - A) * way * 1.5);
+        float way = vK < 1.5 ? tau * .7 / max(abs(out1), .3) + .55 * smoothstep(.35, -.7, out1) + .25 : tau * .6 + .45; vec3 f = exp(-EAT * .62 * deep), sun = vec3(2.15, 1.98, 1.65) * uLw * f * mix(1., gN, .80 * exp(-deep * .045)), pass = exp(-(1. - A) * way * 1.5);
         // scattered once (strong when the sun is behind it), then light that has bounced about so long that it comes from everywhere, deeper in colour each time
-        vec3 S = A * pass * sun * (.07 + .20 * hg) + A * A * (sun * .10 + vec3(.07, .13, .125) * f);
-        vec3 c = S * full; if (vK < 1.5) { float edge = pow(1. - nv, 3.); c += A * pass * sun * edge * (.02 + .035 * hg); c += f * vec3(.34, .36, .34) * pow(max(dot(N, normalize(WS - v)), 0.), 110.) * gN * (1. - vK); }
-        if (uOn > 0.) { float b = smoothstep(.80, .97, dot(v, uTorch)) * .75 + smoothstep(.962, .985, dot(v, uTorch)) * .5; c += uOn * b * full * A * (.55 + .45 * A) * vec3(1.25, 1.17, 1.02) * exp(-EAT * l * .9) / (1. + l * l * .07); }
+        vec3 S = A * pass * sun * (.07 + .20 * hg) + A * A * (sun * .10 + vec3(.07, .13, .125) * uLg * f);
+        vec3 c = S * full; if (vK < 1.5) { float edge = pow(1. - nv, 3.); c += A * pass * sun * edge * (.02 + .035 * hg); c += f * uLw * vec3(.34, .36, .34) * pow(max(dot(N, normalize(WS - v)), 0.), 110.) * gN * (1. - vK); }
+        if (uOn > 0.) { vec3 td = vP - uCam - uTp; float tl = length(td), b = spot(td / max(tl, .01)); /* the lamp shines into it and it fills with light */ c += uOn * mix(1., uTo, .22) * b * full * A * A * (.25 + .60 * A) * (.35 + .65 * smoothstep(.3, 2.5, tl)) * vec3(1.25, 1.17, 1.02) * exp(-EAT * l * .9) / (1. + tl * tl * .07); }
         // put it over the open water the way light adds up, not the way paint does
-        float m = exp(-uMurk * l) * (1. - .9 * smoothstep(9., 25., l)), T = mix(1., exp(-tau), m); c *= exp(-EAT * .55 * l) * m; vec3 wat = glow(v, max(-uCam.y, 0.)), o = tone(wat * T + c) - tone(wat) * T; gl_FragColor = vec4(max(o, 0.), 1. - T); }` });
+        float m = exp(-uMurk * l) * (1. - .9 * smoothstep(9., 25., l)), T = mix(1., exp(-tau), m); c *= exp(-EAT * .55 * l) * m; vec3 wat = glow(v, max(-uCam.y, 0.)), bm = shaft(v, l), o = tone(wat * T + c + bm) - tone(wat + bm) * T; gl_FragColor = vec4(max(o, 0.), 1. - T); }` });
   m.userData.soft = true; return { g, m };
 }
 

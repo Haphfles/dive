@@ -1,6 +1,6 @@
 // The bag of the net: real loose netting. A few hundred knots tied by cords that can go slack but not stretch; the water drags on them, so the bag trails, folds, opens and bulges round a fish.
 import * as THREE from 'three';
-import { U, wet } from './sea.js';
+import { wet } from './sea.js';
 export function makeBag(RAD, lite) {
   const NC = lite ? 22 : 30, NR = lite ? 10 : 13, LONG = .50, n = NC * NR, X = new Float32Array(n * 3), O = new Float32Array(n * 3), rad = Array.from({ length: NR }, (_, j) => { const d = j / (NR - 1); return RAD * (1.04 - .02 * d) * Math.sqrt(Math.max(.0004, 1 - d ** 2.6)); }), down = LONG / (NR - 1), cord = rad.map(r => 2 * r * Math.sin(Math.PI / NC));
   const W = NC + 1, P = new Float32Array(W * NR * 3), Nn = new Float32Array(W * NR * 3), T = new Float32Array(W * NR * 2), I = []; for (let j = 0; j < NR; j++) for (let i = 0; i <= NC; i++) { T[(j * W + i) * 2] = i / NC; T[(j * W + i) * 2 + 1] = j / (NR - 1); if (j && i) { const k = j * W + i; I.push(k, k - W, k - 1, k - 1, k - W, k - W - 1); } }

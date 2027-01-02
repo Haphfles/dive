@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { LIST } from './species.js';
 import { model } from './fish.js';
 import { at, random, surge } from './bed.js';
-import { U } from './sea.js';
+
 import { jellyStep, jellyPut } from './jelly.js';
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x, near = a => { while (a > Math.PI) a -= 6.28319; while (a < -Math.PI) a += 6.28319; return a; };
 export function makeLife(scene, bed, lite) {

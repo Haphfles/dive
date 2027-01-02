@@ -1,6 +1,6 @@
 // What you hold: a landing net that takes an animal alive, or a spear gun that kills it. Draws both, moves them, decides what was hit, and lets the left hand show you the catch.
 import * as THREE from 'three';
-import { U, wet } from './sea.js';
+import { U } from './sea.js';
 import { parts, gear } from './kit.js';
 import { at } from './bed.js';
 import { makeBag } from './mesh.js'; import { makeHeld } from './held.js';

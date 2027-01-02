@@ -6,7 +6,7 @@ import { HOME } from './boat.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (x, a, b) => x < a ? a : x > b ? b : x, TOP = 13, EDGE = 75, KEEL = [[0, -4.1], [1.5, -1], [-1.5, -1], [1.4, 3], [-1.4, 3], [0, 4.2]];
 export const MIN = 1.3; // metres of water the hull needs
 export function makeDrive(scene, boat, lite) {
-  const B = { x: HOME.x, z: HOME.z, a: .3, v: 0, s: 0, w: 0, thr: 0, turn: 0, on: false, stop: 0, lift: 0, pitch: 0, roll: 0, bump: 0, shallow: 0, edge: 0, ax: 0, az: 0 }, old = { v: 0 };
+  const B = { x: HOME.x, z: HOME.z, a: HOME.a, v: 0, s: 0, w: 0, thr: 0, turn: 0, on: false, stop: 0, lift: 0, pitch: 0, roll: 0, bump: 0, shallow: 0, edge: 0, ax: 0, az: 0 }, old = { v: 0 };
   const moor = () => { const o = boat.userData.moor(B.x, B.z, B.a); B.ax = o[0]; B.az = o[1]; }; moor();
   const shoal = (x, z, a) => { const c = Math.cos(a), n = Math.sin(a); let h = -99; for (const [lx, lz] of KEEL) h = Math.max(h, base(x + lx * c + lz * n, z - lx * n + lz * c)); return h; }; B.shoal = shoal;
   B.weigh = () => { B.on = true; B.stop = 0; boat.userData.rope.visible = false; }; B.drop = () => { B.on = false; B.v = B.s = B.w = B.thr = B.turn = 0; moor(); boat.userData.rope.visible = true; };

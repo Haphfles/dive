@@ -1,7 +1,7 @@
 // Models of everything that moves (and the animals that do not). Fish: a body shaped from a few widths, with a painted skin. Others: built from tubes and balls.
 // Forward is +z. Sizes are real metres.
 import * as THREE from 'three';
-import { U, wet } from './sea.js';
+import { wet } from './sea.js';
 import { random } from './bed.js';
 import { jelly } from './jelly.js';
 const DS = THREE.DoubleSide, mix = (a, b, t) => a + (b - a) * t;

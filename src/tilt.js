@@ -11,7 +11,7 @@ export function makeTilt() {
     get able() { return !!E && isSecureContext; }, get asks() { return !!E && typeof E.requestPermission === 'function'; },
     get want() { try { return localStorage.getItem('dive-window') !== '0'; } catch { return true; } }, set want(v) { try { localStorage.setItem('dive-window', v ? '1' : '0'); } catch { } },
     // call it from a tap: an iPhone asks the player, and only then. Gives 'on', 'no' (refused) or 'none' (this phone says nothing)
-    async start() { if (!T.able) return 'none'; try { if (T.asks && await E.requestPermission() !== 'granted') return 'no'; } catch { return 'no'; } T.seen = 0; fresh = true; removeEventListener('deviceorientation', feel); addEventListener('deviceorientation', feel); for (let i = 0; i < 15 && !T.seen; i++) await new Promise(r => setTimeout(r, 100)); if (!T.seen) { T.stop(); return 'none'; } T.on = true; return 'on'; },
+    async start() { if (!T.able) return 'none'; try { if (T.asks && await E.requestPermission() !== 'granted') return 'no'; } catch { return 'tap'; /* it was not asked from a real tap: try again at the next one */ } T.seen = 0; fresh = true; removeEventListener('deviceorientation', feel); addEventListener('deviceorientation', feel); for (let i = 0; i < 15 && !T.seen; i++) await new Promise(r => setTimeout(r, 100)); if (!T.seen) { T.stop(); return 'none'; } T.on = true; return 'on'; },
     stop() { removeEventListener('deviceorientation', feel); T.on = false; },
     get live() { return T.on && performance.now() - T.seen < 1500; },
     // let what is straight ahead on the phone be this direction in the sea

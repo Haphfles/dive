@@ -1,7 +1,7 @@
 // What covers the rock: plumose and elegant anemones, dead man's fingers with their polyps out, hornwrack, sea beard, and short fuzz. All animals but the fuzz.
 // They lean with the swell, give way to the net, and the soft ones close when something touches them and open again slowly.
 import * as THREE from 'three';
-import { U, wet } from './sea.js';
+import { wet } from './sea.js';
 import { build, random, stone } from './things.js';
 const unit = a => { const l = Math.hypot(...a) || 1; return a.map(v => v / l); }, T6 = 6.28318;
 // aS: 0 at the foot, 1 at the tip. aW: what it is (0 body, 1 mouth side, 2 arms or polyps). aO: the middle of the animal it belongs to

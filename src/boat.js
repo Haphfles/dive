@@ -2,9 +2,9 @@
 import * as THREE from 'three';
 import { SUN, wet } from './sea.js';
 import { parts, line, gear, shadeSet, bake } from './kit.js';
-import { MAP, at, base, random } from './bed.js';
+import { at, random } from './bed.js';
 const clamp = (x, a, b) => x < a ? a : x > b ? b : x;
-export const HOME = { x: 412, z: 545 };
+export const HOME = { x: 246, z: 322, a: -.56 }; // off the seafront, with the white houses and Bray Head in view and thick kelp below
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const OR = '#c9440f', BK = '#15191b', GR = '#5d6669', WH = '#dfddd3', ST = '#c9ced0', RB = '#1c2022';
 // a rigid inflatable dive boat, 7.2 m. The bow is -z, the deck is at y = .33. Everything on it is built here, part by part
@@ -66,7 +66,7 @@ export function makeBoat(scene, R, lite) {
   { const g = new THREE.CylinderGeometry(.56, .60, .40, 24, 1, true, PI - .68, 1.36).translate(0, 1.30, .46), m = new THREE.Mesh(g, wet({ side: THREE.DoubleSide, clear: true, frag: 'vec3 v = normalize(vP - uCam); float f = pow(1. - abs(dot(v, N)), 4.); a = vec3(.10, .15, .17); gRough = .15; alpha = .16 + .6 * f + .25 * smoothstep(.985, .995, vUv.y); gWet = 1.;' })); m.renderOrder = 4; B.add(m); }
   // the blue and white diver flag
   { const pole = parts(); pole.rod([.66, 2.02, 2.9], [.66, 3.02, 2.9], .010, '#dcdcd4', { r: .4 }); B.add(new THREE.Mesh(pole.done(), gear())); const FW = .62, flag = new THREE.PlaneGeometry(FW, .44, 14, 2).translate(FW / 2, 0, 0), p = flag.attributes.position; for (let i = 0; i < p.count; i++) if (p.getX(i) > FW - .01 && Math.abs(p.getY(i)) < .01) p.setX(i, FW * .76); const F = new THREE.Mesh(flag, wet({ side: THREE.DoubleSide, vert: 'p.z += sin(p.x * 9. - uT * 6.) * .07 * p.x * 1.6; p.y -= p.x * .08;', frag: 'a = vUv.x < .42 ? vec3(.86, .86, .82) : vec3(.035, .14, .46); a *= .86 + .2 * texture2D(uN, vUv * 3.).g; thin = .6;' })); F.position.set(.67, 2.76, 2.9); F.rotation.y = .5; B.add(F); }
-  B.position.set(HOME.x, 0, HOME.z); B.rotation.set(0, .3, 0, 'YXZ'); scene.add(B); B.updateMatrixWorld(); B.userData.box = { ...BX, y: D + .125 };
+  B.position.set(HOME.x, 0, HOME.z); B.rotation.set(0, HOME.a, 0, 'YXZ'); scene.add(B); B.updateMatrixWorld(); B.userData.box = { ...BX, y: D + .125 };
   // the anchor line: the way down and the way home
   const rope = new THREE.Mesh(new THREE.BufferGeometry(), gear()); rope.frustumCulled = false; scene.add(rope); B.userData.rope = rope;
   // drops the anchor where the boat lies now: x, z and the way it points. Deeper water needs more rope. Gives the place of the anchor
